@@ -1,7 +1,7 @@
-import { jsPDF } from "jspdf";
 import { FaDownload } from "react-icons/fa";
 import toast from "react-hot-toast";
 import NavBar from "../shared/Navbar/NavBar";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 
 const QA_ITEMS = [
   {
@@ -28,8 +28,11 @@ const QA_ITEMS = [
 ];
 
 const Blog = () => {
-  const handleDownloadPdf = () => {
+  useDocumentTitle("Blog & Q&A");
+
+  const handleDownloadPdf = async () => {
     try {
+      const { jsPDF } = await import("jspdf");
       const doc = new jsPDF({ unit: "pt", format: "a4" });
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
@@ -114,7 +117,7 @@ const Blog = () => {
           <button
             type="button"
             onClick={handleDownloadPdf}
-            className="px-6 py-3.5 bg-gray-900 text-white border border-gray-900 text-base font-semibold rounded-xl hover:bg-transparent hover:text-gray-900 inline-flex items-center gap-2 transition-colors duration-150 cursor-pointer"
+            className="btn btn-primary gap-2 cursor-pointer"
           >
             <FaDownload aria-hidden="true" />
             Download PDF

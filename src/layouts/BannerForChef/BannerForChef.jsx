@@ -1,4 +1,4 @@
-import { FaBookOpen, FaClock, FaRegThumbsUp } from "react-icons/fa";
+import { FaBookOpen, FaClock, FaMapMarkerAlt, FaRegThumbsUp, FaStar } from "react-icons/fa";
 import NavBar from "../../pages/shared/Navbar/NavBar";
 
 const FALLBACK_IMAGE = "/banner-bg.jpg";
@@ -15,6 +15,9 @@ const BannerForChef = ({ data }) => {
   const {
     picture,
     name = "Master Chef",
+    specialty = "",
+    region = "",
+    michelin_stars = 0,
     description = "",
     likes = 0,
     num_recipes = 0,
@@ -35,14 +38,30 @@ const BannerForChef = ({ data }) => {
           }}
         />
         <div className="text-center lg:text-left max-w-2xl">
-          <p className="uppercase tracking-[0.2em] text-xs font-semibold text-amber-400 mb-2">
-            Featured Master Chef
-          </p>
-          <h1 className="font-extrabold text-3xl lg:text-5xl mb-5">{name}</h1>
+          <div className="flex flex-wrap justify-center lg:justify-start items-center gap-2 mb-3">
+            <span className="uppercase tracking-[0.18em] text-xs font-semibold text-amber-400">
+              {specialty || "Featured Master Chef"}
+            </span>
+            {michelin_stars > 0 && (
+              <span className="badge badge-secondary badge-sm gap-1 font-bold">
+                {Array.from({ length: michelin_stars }, (_, idx) => (
+                  <FaStar key={idx} className="text-[10px]" aria-hidden="true" />
+                ))}
+                Michelin
+              </span>
+            )}
+          </div>
+          <h1 className="font-extrabold text-3xl lg:text-5xl mb-3">{name}</h1>
+          {region && (
+            <p className="inline-flex items-center gap-1.5 text-sm text-gray-300 mb-5">
+              <FaMapMarkerAlt className="text-amber-400" aria-hidden="true" />
+              {region}
+            </p>
+          )}
           <p className="leading-relaxed text-lg text-gray-300 mb-8">
             {description}
           </p>
-          <div className="flex flex-wrap justify-center lg:justify-start gap-4 text-sm sm:text-base">
+          <div className="flex flex-wrap justify-center lg:justify-start gap-3 text-sm sm:text-base">
             <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10">
               <FaRegThumbsUp className="text-amber-400" aria-hidden="true" />
               {Number(likes).toLocaleString()} Likes

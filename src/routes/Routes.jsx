@@ -1,42 +1,62 @@
+/* eslint-disable react-refresh/only-export-components */
+import { Suspense, lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import App from "../App";
-import Home from "../pages/Home/Home";
-import SingleChefCard from "../components/ChefCard/SingleChefCard";
-import Login from "../pages/Login/Login/Login";
-import Register from "../pages/Login/Register/Register";
-import Error from "../pages/Error/Error";
 import PrivateRoute from "./PrivateRoute";
-import Blog from "../pages/Blog/Blog";
+import { PageLoader } from "../components/common/SkeletonCards";
+
+const Home = lazy(() => import("../pages/Home/Home"));
+const RecipesExplorer = lazy(
+  () => import("../pages/RecipesExplorer/RecipesExplorer")
+);
+const Favorites = lazy(() => import("../pages/Favorites/Favorites"));
+const SingleChefCard = lazy(
+  () => import("../components/ChefCard/SingleChefCard")
+);
+const Login = lazy(() => import("../pages/Login/Login/Login"));
+const Register = lazy(() => import("../pages/Login/Register/Register"));
+const Blog = lazy(() => import("../pages/Blog/Blog"));
+const ErrorPage = lazy(() => import("../pages/Error/Error"));
+
+const withSuspense = (element) => (
+  <Suspense fallback={<PageLoader />}>{element}</Suspense>
+);
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <App></App>,
-    errorElement: <Error></Error>,
+    element: <App />,
+    errorElement: withSuspense(<ErrorPage />),
     children: [
       {
         path: "/",
-        element: <Home></Home>,
+        element: withSuspense(<Home />),
+      },
+      {
+        path: "/recipes",
+        element: withSuspense(<RecipesExplorer />),
+      },
+      {
+        path: "/favorites",
+        element: withSuspense(<Favorites />),
       },
       {
         path: "/chef/:id",
         element: (
-          <PrivateRoute>
-            <SingleChefCard></SingleChefCard>
-          </PrivateRoute>
+          <PrivateRoute>{withSuspense(<SingleChefCard />)}</PrivateRoute>
         ),
       },
       {
         path: "/login",
-        element: <Login></Login>,
+        element: withSuspense(<Login />),
       },
       {
         path: "/register",
-        element: <Register></Register>,
+        element: withSuspense(<Register />),
       },
       {
         path: "/blog",
-        element: <Blog></Blog>,
+        element: withSuspense(<Blog />),
       },
     ],
   },

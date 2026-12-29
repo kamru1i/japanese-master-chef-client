@@ -1,15 +1,31 @@
+import { useState } from "react";
 import { LottieLight } from "lottie-react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import contactUs from "../../assets/contact-us.json";
+import { postJson } from "../../config/api";
 
 const ContactUs = () => {
   const { register, handleSubmit, reset } = useForm();
+  const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = (data) => {
-    if (data?.name && data?.email) {
-      toast.success("Message sent! We'll contact you soon.");
+  const onSubmit = async (data) => {
+    setSubmitting(true);
+    try {
+      const result = await postJson("/contact", {
+        name: data.name?.trim(),
+        email: data.email?.trim(),
+        number: data.number?.trim(),
+        message: data.message?.trim(),
+      });
+      toast.success(
+        result.message || "Message sent! We'll contact you soon."
+      );
       reset();
+    } catch (err) {
+      toast.error(err.message || "Failed to send message. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -42,8 +58,9 @@ const ContactUs = () => {
             Your Name
             <input
               required
+              minLength={2}
               {...register("name")}
-              className="py-3 px-4 rounded-xl border border-base-300 bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="input input-bordered w-full bg-base-100"
               type="text"
               placeholder="Enter your name"
             />
@@ -53,7 +70,7 @@ const ContactUs = () => {
             <input
               required
               {...register("email")}
-              className="py-3 px-4 rounded-xl border border-base-300 bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="input input-bordered w-full bg-base-100"
               type="email"
               placeholder="Enter your email"
             />
@@ -62,8 +79,9 @@ const ContactUs = () => {
             Phone Number
             <input
               required
+              minLength={5}
               {...register("number")}
-              className="py-3 px-4 rounded-xl border border-base-300 bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="input input-bordered w-full bg-base-100"
               type="tel"
               placeholder="+81 00 0000 0000"
             />
@@ -72,18 +90,20 @@ const ContactUs = () => {
             Your Message
             <textarea
               required
+              minLength={10}
               {...register("message")}
-              className="p-4 rounded-xl border border-base-300 bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
-              placeholder="Enter your message"
+              className="textarea textarea-bordered w-full bg-base-100"
+              placeholder="Enter your message (at least 10 characters)"
               rows="4"
             />
           </label>
 
           <button
             type="submit"
-            className="w-full sm:w-auto px-8 py-3 cursor-pointer bg-gray-900 text-white border border-gray-900 text-base font-semibold hover:bg-transparent hover:text-gray-900 rounded-xl shadow transition-colors duration-150"
+            disabled={submitting}
+            className="btn btn-primary w-full sm:w-auto px-8 cursor-pointer"
           >
-            Send Message
+            {submitting ? "Sending..." : "Send Message"}
           </button>
         </form>
       </div>

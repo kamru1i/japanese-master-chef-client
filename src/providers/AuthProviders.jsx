@@ -13,6 +13,37 @@ import {
 import app from "../firebase/firebase.config";
 import { AuthContext } from "./AuthContext";
 
+const DEMO_STORAGE_KEY = "jmc_demo_user";
+const DEMO_USER = {
+  uid: "demo-reviewer",
+  displayName: "Demo Reviewer",
+  email: "demo@masterchef.app",
+  photoURL: null,
+  isDemo: true,
+};
+
+function readDemoSession() {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage.getItem(DEMO_STORAGE_KEY) ? DEMO_USER : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveDemoSession(enabled) {
+  if (typeof window === "undefined") return;
+  try {
+    if (enabled) {
+      window.sessionStorage.setItem(DEMO_STORAGE_KEY, "1");
+    } else {
+      window.sessionStorage.removeItem(DEMO_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 const auth = app ? getAuth(app) : null;
 const googleProvider = new GoogleAuthProvider();
 const githubProvider = new GithubAuthProvider();
@@ -23,11 +54,12 @@ const getUnconfiguredError = () =>
   );
 
 const AuthProviders = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => (auth ? null : readDemoSession()));
   const [loading, setLoading] = useState(Boolean(auth));
 
   const createUser = useCallback(async (email, password) => {
     if (!auth) throw getUnconfiguredError();
+    saveDemoSession(false);
     setLoading(true);
     try {
       return await createUserWithEmailAndPassword(auth, email, password);
@@ -39,6 +71,7 @@ const AuthProviders = ({ children }) => {
 
   const signIn = useCallback(async (email, password) => {
     if (!auth) throw getUnconfiguredError();
+    saveDemoSession(false);
     setLoading(true);
     try {
       return await signInWithEmailAndPassword(auth, email, password);
@@ -50,6 +83,7 @@ const AuthProviders = ({ children }) => {
 
   const signInGoogle = useCallback(async () => {
     if (!auth) throw getUnconfiguredError();
+    saveDemoSession(false);
     setLoading(true);
     try {
       return await signInWithPopup(auth, googleProvider);
@@ -61,6 +95,7 @@ const AuthProviders = ({ children }) => {
 
   const signInGitHub = useCallback(async () => {
     if (!auth) throw getUnconfiguredError();
+    saveDemoSession(false);
     setLoading(true);
     try {
       return await signInWithPopup(auth, githubProvider);
@@ -68,6 +103,13 @@ const AuthProviders = ({ children }) => {
       setLoading(false);
       throw error;
     }
+  }, []);
+
+  const signInAsDemo = useCallback(async () => {
+    saveDemoSession(true);
+    setUser(DEMO_USER);
+    setLoading(false);
+    return { user: DEMO_USER };
   }, []);
 
   const updateUserProfile = useCallback(async (displayName, photoURL) => {
@@ -80,7 +122,12 @@ const AuthProviders = ({ children }) => {
   }, []);
 
   const logOut = useCallback(async () => {
-    if (!auth) return;
+    saveDemoSession(false);
+    if (!auth || !auth.currentUser) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       await signOut(auth);
@@ -92,7 +139,12 @@ const AuthProviders = ({ children }) => {
   useEffect(() => {
     if (!auth) return undefined;
     const unsubscribe = onAuthStateChanged(auth, (loggedUser) => {
-      setUser(loggedUser);
+      if (loggedUser) {
+        saveDemoSession(false);
+        setUser(loggedUser);
+      } else {
+        setUser(readDemoSession());
+      }
       setLoading(false);
     });
     return () => unsubscribe();
@@ -106,6 +158,7 @@ const AuthProviders = ({ children }) => {
       signIn,
       signInGoogle,
       signInGitHub,
+      signInAsDemo,
       updateUserProfile,
       logOut,
     }),
@@ -116,6 +169,7 @@ const AuthProviders = ({ children }) => {
       signIn,
       signInGoogle,
       signInGitHub,
+      signInAsDemo,
       updateUserProfile,
       logOut,
     ]

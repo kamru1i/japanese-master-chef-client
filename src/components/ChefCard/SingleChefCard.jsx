@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import BannerForChef from "../../layouts/BannerForChef/BannerForChef";
 import RecipeCard from "../RecipeCard/RecipeCard";
-import LoadingSpinner from "../common/LoadingSpinner";
+import { RecipeGridSkeleton } from "../common/SkeletonCards";
 import { fetchJson } from "../../config/api";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 
 const SingleChefCard = () => {
   const { id } = useParams();
@@ -46,13 +47,15 @@ const SingleChefCard = () => {
   const notFound = loading ? false : state.notFound;
   const recipes = Array.isArray(chef?.recipes) ? chef.recipes : [];
 
+  useDocumentTitle(chef?.name || "Master Chef Profile");
+
   return (
     <div className="pb-24">
       <BannerForChef data={chef} />
 
-      <section className="px-6 lg:px-24 xl:px-40 mt-20">
+      <section className="px-6 lg:px-24 xl:px-40 mt-16">
         {loading ? (
-          <LoadingSpinner label="Loading chef profile and recipes..." />
+          <RecipeGridSkeleton count={3} />
         ) : notFound ? (
           <div className="text-center py-20 space-y-5">
             <h2 className="text-3xl font-extrabold">Chef Not Found</h2>
@@ -75,10 +78,18 @@ const SingleChefCard = () => {
             <h2 className="font-extrabold text-3xl lg:text-5xl text-center">
               Chef&apos;s Best Recipes
             </h2>
-            <hr className="border-t-2 border-base-300 w-28 mx-auto mt-4 mb-14" />
+            <p className="text-center text-base-content/70 mt-3 mb-12">
+              Click <strong>Cook Mode</strong> on any dish for serving-size
+              scaling, checklists, sharing, and PDF export.
+            </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {recipes.map((recipe) => (
-                <RecipeCard key={recipe.recipeId} recipe={recipe} />
+                <RecipeCard
+                  key={recipe.recipeId}
+                  recipe={recipe}
+                  chefId={chef.chefId}
+                  chefName={chef.name}
+                />
               ))}
             </div>
           </>

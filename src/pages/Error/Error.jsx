@@ -1,8 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import NavBar from "../shared/Navbar/NavBar";
 import Footer from "../shared/Footer/Footer";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 
-const Error = () => {
+const ErrorPage = () => {
+  useDocumentTitle("Page Not Found");
   const navigate = useNavigate();
 
   return (
@@ -26,14 +28,11 @@ const Error = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="px-5 py-2.5 bg-gray-900 text-white border border-gray-900 font-semibold rounded-lg hover:bg-transparent hover:text-gray-900 transition-colors cursor-pointer"
+            className="btn btn-primary cursor-pointer"
           >
             Go Back
           </button>
-          <Link
-            to="/"
-            className="px-5 py-2.5 bg-base-100 text-gray-900 border border-gray-900 font-semibold rounded-lg hover:bg-gray-900 hover:text-white transition-colors"
-          >
+          <Link to="/" className="btn btn-outline">
             Go Home
           </Link>
         </div>
@@ -43,4 +42,4 @@ const Error = () => {
   );
 };
 
-export default Error;
+export default ErrorPage;

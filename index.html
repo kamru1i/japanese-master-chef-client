@@ -4,11 +4,35 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111827" />
     <meta
       name="description"
-      content="Discover master Japanese chefs, authentic culinary recipes, dining reviews, and a curated food gallery."
+      content="Discover legendary Japanese master chefs, interactive signature recipes, serving-size cooking mode, curated food gallery, and live dining reviews."
     />
+    <meta property="og:title" content="Japanese Master Chef — Culinary Showcase" />
+    <meta
+      property="og:description"
+      content="Explore authentic Edomae sushi, Kyoto kaiseki, and Satoyama gastronomy with interactive cooking mode, favorites cookbook, and live search."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://japanese-master-chef.web.app/" />
+    <meta
+      property="og:image"
+      content="https://japanese-master-chef.web.app/banner-bg.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Japanese Master Chef</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("jmc_theme");
+          var theme = saved === "mytheme-dark" ? "mytheme-dark" : "mytheme";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "mytheme");
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

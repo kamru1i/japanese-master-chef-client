@@ -1,98 +1,169 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { FaBookmark, FaRegBookmark } from "react-icons/fa";
+import {
+  FaBookmark,
+  FaClock,
+  FaRegBookmark,
+  FaUtensils,
+} from "react-icons/fa";
 import StarRating from "../common/StarRating";
+import RecipeDetailModal from "../RecipeModal/RecipeDetailModal";
+import { useFavorites } from "../../providers/FavoritesContext";
 
-const FAVORITES_KEY = "jmc_favorite_recipes";
+const RecipeCard = ({ recipe, chefId, chefName }) => {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const [modalOpen, setModalOpen] = useState(false);
 
-function readFavorites() {
-  try {
-    const raw = localStorage.getItem(FAVORITES_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+  const {
+    recipeId,
+    name,
+    ingredients = [],
+    cooking_method,
+    rating,
+    category,
+    difficulty,
+    prep_time,
+    cook_time,
+  } = recipe;
 
-function writeFavorites(ids) {
-  try {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
-const RecipeCard = ({ recipe }) => {
-  const { recipeId, name, ingredients = [], cooking_method, rating } = recipe;
-  const [isFavorite, setIsFavorite] = useState(() =>
-    readFavorites().includes(recipeId)
-  );
+  const resolvedChefId = chefId || recipe.chefId || "";
+  const resolvedChefName = chefName || recipe.chefName || "";
+  const saved = isFavorite(recipeId);
+  const totalTime = (Number(prep_time) || 0) + (Number(cook_time) || 0);
 
   const handleToggleFavorite = () => {
-    const current = readFavorites();
-    if (current.includes(recipeId)) {
-      const updated = current.filter((item) => item !== recipeId);
-      writeFavorites(updated);
-      setIsFavorite(false);
-      toast.success(`Removed "${name}" from favorites`);
-    } else {
-      writeFavorites([...current, recipeId]);
-      setIsFavorite(true);
-      toast.success(`Added "${name}" to favorites!`);
-    }
+    const added = toggleFavorite(recipe, {
+      chefId: resolvedChefId,
+      chefName: resolvedChefName,
+    });
+    toast.success(
+      added
+        ? `Added "${name}" to Saved Cookbook!`
+        : `Removed "${name}" from Saved Cookbook`
+    );
   };
 
   return (
-    <article className="card w-full h-full bg-gray-900 text-white shadow-xl">
-      <div className="card-body flex flex-col justify-between gap-4">
-        <div className="space-y-4">
-          <h3 className="font-extrabold text-2xl">{name}</h3>
-          <div>
-            <p className="text-base font-semibold text-amber-400 mb-2">
-              Ingredients
-            </p>
-            <ul className="list-disc list-inside space-y-1 text-gray-300">
-              {ingredients.map((ingredient, index) => (
-                <li key={index}>{ingredient}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="text-base font-semibold text-amber-400 mb-1">
-              Cooking Method
-            </p>
-            <p className="text-sm sm:text-base leading-relaxed text-gray-300">
+    <>
+      <article className="card w-full h-full bg-base-200 border border-base-300 text-base-content shadow-md hover:shadow-xl transition-shadow duration-200">
+        <div className="card-body flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {category && (
+                  <span className="badge badge-outline badge-sm">
+                    {category}
+                  </span>
+                )}
+                {difficulty && (
+                  <span
+                    className={`badge badge-sm font-semibold ${
+                      difficulty === "Master"
+                        ? "badge-secondary"
+                        : difficulty === "Medium"
+                          ? "badge-warning"
+                          : "badge-success"
+                    }`}
+                  >
+                    {difficulty}
+                  </span>
+                )}
+              </div>
+              {totalTime > 0 && (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-base-content/70">
+                  <FaClock aria-hidden="true" />
+                  {totalTime} min
+                </span>
+              )}
+            </div>
+
+            <div>
+              <h3 className="font-extrabold text-xl sm:text-2xl">{name}</h3>
+              {resolvedChefName && (
+                <p className="text-xs text-base-content/70 mt-0.5">
+                  By{" "}
+                  {resolvedChefId ? (
+                    <Link
+                      to={`/chef/${resolvedChefId}`}
+                      className="font-semibold underline hover:text-accent"
+                    >
+                      {resolvedChefName}
+                    </Link>
+                  ) : (
+                    <span className="font-semibold">{resolvedChefName}</span>
+                  )}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <p className="text-sm font-bold text-accent mb-1">Ingredients</p>
+              <ul className="list-disc list-inside space-y-0.5 text-sm text-base-content/80">
+                {ingredients.slice(0, 4).map((ingredient, index) => (
+                  <li key={index} className="truncate">
+                    {ingredient}
+                  </li>
+                ))}
+                {ingredients.length > 4 && (
+                  <li className="text-xs italic text-base-content/60 list-none">
+                    +{ingredients.length - 4} more ingredients
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            <p className="text-sm leading-relaxed text-base-content/75 line-clamp-2">
               {cooking_method}
             </p>
           </div>
-        </div>
 
-        <div className="pt-4 border-t border-gray-700 flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 text-lg">
-            <span className="font-bold">{rating}</span>
-            <StarRating rating={rating} />
+          <div className="pt-4 border-t border-base-300 flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 text-base">
+              <span className="font-bold">{rating}</span>
+              <StarRating rating={rating} />
+            </div>
+
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleToggleFavorite}
+                aria-label={
+                  saved
+                    ? `Remove ${name} from saved cookbook`
+                    : `Save ${name} to cookbook`
+                }
+                aria-pressed={saved}
+                className="btn btn-ghost btn-sm btn-circle cursor-pointer"
+              >
+                {saved ? (
+                  <FaBookmark className="text-accent text-lg" aria-hidden="true" />
+                ) : (
+                  <FaRegBookmark className="text-lg" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="btn btn-primary btn-sm gap-1.5 cursor-pointer"
+              >
+                <FaUtensils className="text-xs" aria-hidden="true" />
+                Cook Mode
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={handleToggleFavorite}
-            aria-label={
-              isFavorite
-                ? `Remove ${name} from favorites`
-                : `Add ${name} to favorites`
-            }
-            aria-pressed={isFavorite}
-            className="text-2xl p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            {isFavorite ? (
-              <FaBookmark className="text-amber-400" aria-hidden="true" />
-            ) : (
-              <FaRegBookmark aria-hidden="true" />
-            )}
-          </button>
         </div>
-      </div>
-    </article>
+      </article>
+
+      {modalOpen && (
+        <RecipeDetailModal
+          recipe={recipe}
+          chefId={resolvedChefId}
+          chefName={resolvedChefName}
+          onClose={() => setModalOpen(false)}
+        />
+      )}
+    </>
   );
 };
 

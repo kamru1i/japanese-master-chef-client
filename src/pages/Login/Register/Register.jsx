@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import NavBar from "../../shared/Navbar/NavBar";
 import { AuthContext } from "../../../providers/AuthContext";
+import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
 
 function isValidHttpUrl(value) {
   if (!value) return true;
@@ -15,6 +16,7 @@ function isValidHttpUrl(value) {
 }
 
 const Register = () => {
+  useDocumentTitle("Register");
   const { createUser, updateUserProfile } = useContext(AuthContext);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -81,7 +83,7 @@ const Register = () => {
           <label className="text-start flex flex-col gap-2 font-medium">
             Your Name
             <input
-              className="border border-base-300 px-4 py-3.5 rounded-xl bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="input input-bordered w-full bg-base-100"
               type="text"
               name="name"
               required
@@ -93,7 +95,7 @@ const Register = () => {
           <label className="text-start flex flex-col gap-2 font-medium">
             Your Photo URL (optional)
             <input
-              className="border border-base-300 px-4 py-3.5 rounded-xl bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="input input-bordered w-full bg-base-100"
               type="url"
               name="photo"
               placeholder="https://example.com/avatar.jpg"
@@ -103,7 +105,7 @@ const Register = () => {
           <label className="text-start flex flex-col gap-2 font-medium">
             Your Email
             <input
-              className="border border-base-300 px-4 py-3.5 rounded-xl bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="input input-bordered w-full bg-base-100"
               type="email"
               name="email"
               required
@@ -115,7 +117,7 @@ const Register = () => {
           <label className="text-start flex flex-col gap-2 font-medium">
             Password
             <input
-              className="border border-base-300 px-4 py-3.5 rounded-xl bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="input input-bordered w-full bg-base-100"
               type="password"
               name="password"
               required
@@ -133,7 +135,7 @@ const Register = () => {
 
           <button
             disabled={submitting}
-            className="w-full py-3.5 text-white text-lg font-semibold rounded-xl bg-gray-900 border border-gray-900 hover:bg-transparent hover:text-gray-900 transition-colors disabled:opacity-60 cursor-pointer"
+            className="btn btn-primary w-full text-base cursor-pointer"
             type="submit"
           >
             {submitting ? "Creating account..." : "Register"}

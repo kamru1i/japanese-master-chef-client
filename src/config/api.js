@@ -4,24 +4,38 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
 ).replace(/\/+$/, "");
 
-export async function fetchJson(path, { signal } = {}) {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, { signal });
+async function parseResponse(response) {
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
 
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
-    try {
-      const errorBody = await response.json();
-      if (errorBody?.error) {
-        message = errorBody.error;
-      }
-    } catch {
-      // Ignore non-JSON error responses
-    }
-    const error = new Error(message);
+    const error = new Error(
+      body?.error || `Request failed with status ${response.status}`
+    );
     error.status = response.status;
     throw error;
   }
 
-  return response.json();
+  return body;
+}
+
+export async function fetchJson(path, { signal } = {}) {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, { signal });
+  return parseResponse(response);
+}
+
+export async function postJson(path, payload, { signal } = {}) {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  return parseResponse(response);
 }
