@@ -1,114 +1,126 @@
-import React from "react";
-import NavBar from "../shared/Navbar/Navbar";
-import Pdf from "react-to-pdf";
+import { jsPDF } from "jspdf";
+import { FaDownload } from "react-icons/fa";
+import toast from "react-hot-toast";
+import NavBar from "../shared/Navbar/NavBar";
+
+const QA_ITEMS = [
+  {
+    question:
+      "What are the differences between uncontrolled and controlled components?",
+    answer:
+      "A controlled component receives its current value from React state via props and notifies changes through a callback handler (like onChange). An uncontrolled component manages its own internal state in the DOM, and its value is accessed on demand using a ref.",
+  },
+  {
+    question: "How do you validate React props using PropTypes?",
+    answer:
+      "Install the prop-types package, import PropTypes, and assign a propTypes object on your component mapping each prop name to an expected validator (such as PropTypes.string.isRequired). During development, React warns in the console whenever a passed prop does not match its declared type. (In modern projects, TypeScript is often preferred for compile-time validation.)",
+  },
+  {
+    question: "What is the difference between Node.js and Express.js?",
+    answer:
+      "Node.js is a JavaScript runtime environment built on Chrome's V8 engine that lets you execute JavaScript on the server. Express.js is a minimal web framework built on top of Node.js that simplifies routing, middleware pipelines, request parsing, and HTTP responses.",
+  },
+  {
+    question: "What is a custom hook, and why would you create one?",
+    answer:
+      "A custom hook is a JavaScript function whose name starts with 'use' and that can call built-in or other custom React hooks. You create custom hooks to extract and share stateful logic (such as data fetching, localStorage syncing, or authentication helpers) across multiple components cleanly without duplicating code.",
+  },
+];
 
 const Blog = () => {
-  const ref = React.createRef();
+  const handleDownloadPdf = () => {
+    try {
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 48;
+      const maxWidth = pageWidth - margin * 2;
+      let y = 60;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      doc.text("Japanese Master Chef — React & Node Q&A", margin, y);
+      y += 28;
+
+      doc.setDrawColor(200);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 28;
+
+      QA_ITEMS.forEach((item, index) => {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(13);
+        const questionLines = doc.splitTextToSize(
+          `${index + 1}. ${item.question}`,
+          maxWidth
+        );
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        const answerLines = doc.splitTextToSize(item.answer, maxWidth);
+
+        const blockHeight =
+          questionLines.length * 17 + answerLines.length * 15 + 24;
+        if (y + blockHeight > pageHeight - margin) {
+          doc.addPage();
+          y = margin;
+        }
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(13);
+        doc.text(questionLines, margin, y);
+        y += questionLines.length * 17 + 6;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.text(answerLines, margin, y);
+        y += answerLines.length * 15 + 22;
+      });
+
+      doc.save("japanese-master-chef-qa.pdf");
+      toast.success("PDF downloaded!");
+    } catch {
+      toast.error("Unable to generate PDF. Please try again.");
+    }
+  };
 
   return (
-    <div className="px-40 mt-12 mb-40">
-      <NavBar></NavBar>
+    <div className="px-6 lg:px-24 xl:px-40 pt-10 pb-24">
+      <NavBar variant="light" />
 
-      {/* Blog q&a page */}
-      <div className="w-1/2 mx-auto" ref={ref}>
-        <h3 className="font-extrabold text-5xl text-center">
-          Question & Answer
-        </h3>
+      <div className="max-w-3xl mx-auto">
+        <h1 className="font-extrabold text-3xl lg:text-5xl text-center">
+          Question &amp; Answer
+        </h1>
+        <hr className="border-t-2 border-base-300 w-36 mx-auto mt-4 mb-12" />
 
-        <hr className="border-t mb-16 border-gray-400 w-8/12 mx-auto" />
-
-        <div
-          tabIndex={0}
-          className="collapse collapse-arrow border border-base-300 bg-base-100 mb-6  rounded-box"
-        >
-          <div className="collapse-title text-xl font-medium">
-            Tell us the differences between uncontrolled and controlled
-            components.
-          </div>
-          <div className="collapse-content">
-            <p>
-              A controlled functional component is a component that receives its
-              current value and update callback via props.
-              <br /> <br />
-              Where, an uncontrolled functional component is a component that
-              maintains its own internal state.
-            </p>
-          </div>
+        <div className="space-y-4">
+          {QA_ITEMS.map((item, index) => (
+            <div
+              key={index}
+              className="collapse collapse-arrow border border-base-300 bg-base-100 rounded-2xl shadow-sm"
+            >
+              <input type="checkbox" defaultChecked={index === 0} />
+              <div className="collapse-title text-lg font-semibold">
+                {item.question}
+              </div>
+              <div className="collapse-content text-base-content/80 leading-relaxed">
+                <p>{item.answer}</p>
+              </div>
+            </div>
+          ))}
         </div>
 
-        <div
-          tabIndex={0}
-          className="collapse collapse-arrow border border-base-300 bg-base-100 mb-6  rounded-box"
-        >
-          <div className="collapse-title text-xl font-medium">
-            How to validate React props using PropTypes
-          </div>
-          <div className="collapse-content">
-            <p>
-              Basically, propTypes is used for props validation.
-              <br />
-              <br />
-              First, we need to install the PropTypes library. Next, we need to
-              import PropTypes into your component. If its done then, we need to
-              define propTypes for our component. To define propTypes, we need
-              to add a propTypes property to our component class and need to set
-              it to an object that specifies the props and their types. Thus,
-              propTypes will automatically check the propTypes of component's
-              props when component is rendered. If any of the props fail
-              validation, we can see a warning by console.
-            </p>
-          </div>
-        </div>
-
-        <div
-          tabIndex={0}
-          className="collapse collapse-arrow border border-base-300 bg-base-100 mb-6  rounded-box"
-        >
-          <div className="collapse-title text-xl font-medium">
-            Tell us the difference between nodejs and express js
-          </div>
-          <div className="collapse-content">
-            <p>
-              {" "}
-              NodeJS is the package, which provides the JavaScript run-time
-              environment, whereas Express is a framework that sits on top of
-              NodeJS and helps us to handle requests and responses.
-            </p>
-          </div>
-        </div>
-
-        <div
-          tabIndex={0}
-          className="collapse collapse-arrow border border-base-300 bg-base-100 mb-6  rounded-box"
-        >
-          <div className="collapse-title text-xl font-medium">
-            What is a custom hook, and why will you create a custom hook?
-          </div>
-          <div className="collapse-content">
-            <p>
-              In a basic concept, custom hooks offer reusability, it can be
-              reused easily, which makes the code cleaner and reduces the time
-              to write the code. It also enhances the rendering speed of the
-              code as a custom hook does not need to be rendered again and again
-              while rendering the whole code.
-            </p>
-          </div>
+        <div className="text-center mt-12">
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            className="px-6 py-3.5 bg-gray-900 text-white border border-gray-900 text-base font-semibold rounded-xl hover:bg-transparent hover:text-gray-900 inline-flex items-center gap-2 transition-colors duration-150 cursor-pointer"
+          >
+            <FaDownload aria-hidden="true" />
+            Download PDF
+          </button>
         </div>
       </div>
-
-      {/* Converting blog page to pdf and downloading it */}
-      <Pdf targetRef={ref} filename="code-example.pdf">
-        {({ toPdf }) => (
-          <div className="text-center mt-12">
-            <button
-              onClick={toPdf}
-              className="px-5 py-4 bg-gray-900 text-white text-xl font-medium rounded hover:bg-transparent hover:border hover:text-gray-800 hover:border-gray-900 inline-flex items-center gap-1"
-            >
-              Download The Page
-            </button>
-          </div>
-        )}
-      </Pdf>
     </div>
   );
 };

@@ -1,95 +1,93 @@
-import React from "react";
-import Lottie from "lottie-react";
-import contactUs from "../../assets/contact-us.json";
+import { LottieLight } from "lottie-react";
 import { useForm } from "react-hook-form";
-import { Toaster, toast } from "react-hot-toast";
+import toast from "react-hot-toast";
+import contactUs from "../../assets/contact-us.json";
 
 const ContactUs = () => {
   const { register, handleSubmit, reset } = useForm();
+
   const onSubmit = (data) => {
-    if (data) {
-      toast.success("Message sent! We'll contact you soon...");
+    if (data?.name && data?.email) {
+      toast.success("Message sent! We'll contact you soon.");
       reset();
     }
-    console.log(data);
   };
 
   return (
-    <div className="my-36">
-      <h2 className="text-center font-extrabold text-2xl lg:text-5xl">
+    <section className="mt-24 lg:mt-32">
+      <h2 className="text-center font-extrabold text-3xl lg:text-5xl">
         Contact Us
       </h2>
-      <hr className="border-t border-gray-400 w-3/12 lg:w-1/6 mx-auto" />
-      <p className="text-lg mt-6 w-full lg:w-1/2 mx-auto text-center mb-16">
-        Let's Connect and Celebrate Japanese Culinary Excellence. We are
-        thrilled to connect with fellow culinary enthusiasts and food lovers who
-        share our passion for Japanese cuisine.
+      <hr className="border-t-2 border-base-300 w-24 mx-auto mt-4" />
+      <p className="text-lg mt-6 max-w-2xl mx-auto text-center text-base-content/75 mb-14">
+        Let&apos;s connect and celebrate Japanese culinary excellence with
+        fellow enthusiasts who share our passion.
       </p>
 
-      <div className="flex flex-col lg:flex-row justify-between items-center">
-        <Lottie className="lg:h-[100vh]" animationData={contactUs} />
+      <div className="flex flex-col lg:flex-row justify-between items-center gap-10">
+        <div className="w-full max-w-md lg:w-1/2">
+          <LottieLight
+            src={contactUs}
+            loop={true}
+            autoplay={true}
+            className="w-full h-80 sm:h-96"
+          />
+        </div>
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="w-full lg:w-1/2 mx-auto p-10 rounded-xl space-y-6"
+          className="w-full lg:w-1/2 p-6 sm:p-10 rounded-2xl border border-base-300 bg-base-100 shadow-lg space-y-5"
         >
-          <label className="flex flex-col gap-y-2 text-lg font-medium">
-            Your name
+          <label className="flex flex-col gap-2 text-base font-medium">
+            Your Name
             <input
               required
               {...register("name")}
-              className="py-3 px-4 rounded-full shadow-2xl"
+              className="py-3 px-4 rounded-xl border border-base-300 bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
               type="text"
-              name="name"
-              placeholder="your name"
+              placeholder="Enter your name"
             />
           </label>
-          <label className="flex flex-col gap-y-2 text-lg font-medium">
-            Your email
+          <label className="flex flex-col gap-2 text-base font-medium">
+            Your Email
             <input
               required
               {...register("email")}
-              className="py-3 px-4 rounded-full shadow-2xl"
+              className="py-3 px-4 rounded-xl border border-base-300 bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
               type="email"
-              name="email"
-              placeholder="your email"
+              placeholder="Enter your email"
             />
           </label>
-          <label className="flex flex-col gap-y-2 text-lg font-medium">
-            Phone number
+          <label className="flex flex-col gap-2 text-base font-medium">
+            Phone Number
             <input
               required
               {...register("number")}
-              className="py-3 px-4 rounded-full shadow-2xl"
-              type="text"
-              name="number"
-              defaultValue="+880"
+              className="py-3 px-4 rounded-xl border border-base-300 bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
+              type="tel"
+              placeholder="+81 00 0000 0000"
             />
           </label>
-          <label className="flex flex-col gap-y-2 text-lg font-medium">
-            Your message
+          <label className="flex flex-col gap-2 text-base font-medium">
+            Your Message
             <textarea
-              className="px-4 rounded-xl shadow-2xl"
               required
               {...register("message")}
-              type="text"
-              name="message"
+              className="p-4 rounded-xl border border-base-300 bg-base-100 focus:outline-none focus:ring-2 focus:ring-primary/30"
               placeholder="Enter your message"
-              cols="15"
-              rows="5"
-            ></textarea>
+              rows="4"
+            />
           </label>
 
-          <input
-            className="px-5 py-3 cursor-pointer border-black border-b border-r-2 text-lg font-semibold hover:bg-black hover:text-white rounded-full shadow-2xl transition ease-in-out delay-150 hover:-translate-y-1 hover:scale-110 duration-150"
+          <button
             type="submit"
-            value="Send"
-          />
+            className="w-full sm:w-auto px-8 py-3 cursor-pointer bg-gray-900 text-white border border-gray-900 text-base font-semibold hover:bg-transparent hover:text-gray-900 rounded-xl shadow transition-colors duration-150"
+          >
+            Send Message
+          </button>
         </form>
       </div>
-
-      <Toaster />
-    </div>
+    </section>
   );
 };
 

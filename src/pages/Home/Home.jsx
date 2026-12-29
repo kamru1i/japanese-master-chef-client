@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import ChefCard from "../../components/ChefCard/ChefCard";
 import BannerForHome from "../../layouts/BannerForHome/BannerForHome";
-import { ColorRing } from "react-loader-spinner";
+import LoadingSpinner from "../../components/common/LoadingSpinner";
+import { fetchJson } from "../../config/api";
 import AboutUs from "../AboutUs/AboutUs";
 import News from "../News/News";
 import Recipes from "./Recipes";
@@ -13,66 +14,81 @@ import FoodGallery from "./FoodGallery";
 import ContactUs from "./ContactUs";
 
 const Home = () => {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState({
+    attempt: -1,
+    chefs: [],
+    error: "",
+  });
 
   useEffect(() => {
-    setLoading(true);
-    fetch(
-      "https://chef-recipe-hunter-server-kamrulislam2.vercel.app/allChefData"
-    )
-      .then((res) => res.json())
+    const controller = new AbortController();
+
+    fetchJson("/allChefData", { signal: controller.signal })
       .then((data) => {
-        setData(data.chefs);
-        setLoading(false);
+        setState({
+          attempt,
+          chefs: Array.isArray(data?.chefs) ? data.chefs : [],
+          error: "",
+        });
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setState({
+          attempt,
+          chefs: [],
+          error: err.message || "Unable to load chefs right now.",
+        });
       });
-  }, []);
+
+    return () => controller.abort();
+  }, [attempt]);
+
+  const loading = state.attempt !== attempt;
+  const chefs = loading ? [] : state.chefs;
+  const error = loading ? "" : state.error;
 
   return (
     <div>
-      <BannerForHome></BannerForHome>
+      <BannerForHome />
       <Recipes />
-
       <FoodGallery />
-      <div className="px-6 lg:px-40  my-48">
-        <h3 className="font-extrabold text-2xl lg:text-5xl text-center">
-          Chefs Category
-        </h3>
-        <hr className="border-t border-gray-400 w-1/3 lg:w-3/12 mx-auto" />
-        <p className="text-lg mt-6 w-full lg:w-1/2 mx-auto text-center mb-16">
-          Experience the passion and expertise of these talented chefs as they
-          create culinary masterpieces that will enchant your taste buds and
-          leave you craving for more.
-        </p>
-        <div className="grid lg:grid-cols-3 gap-4 lg:gap-8 relative">
+
+      <div className="px-6 lg:px-24 xl:px-40 my-24 lg:my-32">
+        <section id="chefs-section" className="scroll-mt-10">
+          <h2 className="font-extrabold text-3xl lg:text-5xl text-center">
+            Chefs Category
+          </h2>
+          <hr className="border-t-2 border-base-300 w-28 mx-auto mt-4" />
+          <p className="text-lg mt-6 max-w-2xl mx-auto text-center text-base-content/75 mb-14">
+            Experience the passion and expertise of these talented chefs as they
+            create culinary masterpieces that enchant your taste buds.
+          </p>
+
           {loading ? (
-            <div
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-              }}
-            >
-              {/* loader during data load */}
-              <ColorRing
-                visible={true}
-                height="80"
-                width="80"
-                ariaLabel="blocks-loading"
-                wrapperStyle={{}}
-                wrapperClass="blocks-wrapper"
-                colors={["#e15b64", "#f47e60", "#f8b26a", "#abbd81", "#849b87"]}
-              />
+            <LoadingSpinner label="Loading master chefs..." />
+          ) : error ? (
+            <div className="text-center py-12 space-y-4">
+              <p className="text-error font-medium">{error}</p>
+              <button
+                type="button"
+                onClick={() => setAttempt((prev) => prev + 1)}
+                className="btn btn-primary"
+              >
+                Retry
+              </button>
             </div>
           ) : (
-            data.map((chef) => (
-              <ChefCard key={chef.chefId} chef={chef}></ChefCard>
-            ))
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+              {chefs.map((chef) => (
+                <ChefCard key={chef.chefId} chef={chef} />
+              ))}
+            </div>
           )}
-        </div>
-        <AboutUs></AboutUs>
-        <News></News>
+        </section>
+
+        <AboutUs />
+        <News />
         <Reviews />
         <MobileApp />
         <QnA />

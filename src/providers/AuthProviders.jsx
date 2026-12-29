@@ -1,68 +1,125 @@
-import React, { createContext, useEffect, useState } from "react";
-import app from "../firebase/firebase.config";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  getAuth,
+  GithubAuthProvider,
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  GoogleAuthProvider,
   signInWithPopup,
-  GithubAuthProvider,
   signOut,
+  updateProfile,
 } from "firebase/auth";
+import app from "../firebase/firebase.config";
+import { AuthContext } from "./AuthContext";
 
-export const AuthContext = createContext(null);
-
-const auth = getAuth(app);
+const auth = app ? getAuth(app) : null;
 const googleProvider = new GoogleAuthProvider();
 const githubProvider = new GithubAuthProvider();
 
+const getUnconfiguredError = () =>
+  new Error(
+    "Firebase authentication is not configured. Please check your environment variables."
+  );
+
 const AuthProviders = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(auth));
 
-  const createUser = (email, password) => {
+  const createUser = useCallback(async (email, password) => {
+    if (!auth) throw getUnconfiguredError();
     setLoading(true);
-    return createUserWithEmailAndPassword(auth, email, password);
-  };
+    try {
+      return await createUserWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      setLoading(false);
+      throw error;
+    }
+  }, []);
 
-  const signIn = (email, password) => {
+  const signIn = useCallback(async (email, password) => {
+    if (!auth) throw getUnconfiguredError();
     setLoading(true);
-    return signInWithEmailAndPassword(auth, email, password);
-  };
+    try {
+      return await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      setLoading(false);
+      throw error;
+    }
+  }, []);
 
-  const signInGoogle = () => {
+  const signInGoogle = useCallback(async () => {
+    if (!auth) throw getUnconfiguredError();
     setLoading(true);
-    return signInWithPopup(auth, googleProvider);
-  };
+    try {
+      return await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      setLoading(false);
+      throw error;
+    }
+  }, []);
 
-  const signInGitHub = () => {
+  const signInGitHub = useCallback(async () => {
+    if (!auth) throw getUnconfiguredError();
     setLoading(true);
-    return signInWithPopup(auth, githubProvider);
-  };
+    try {
+      return await signInWithPopup(auth, githubProvider);
+    } catch (error) {
+      setLoading(false);
+      throw error;
+    }
+  }, []);
 
-  const logOut = () => {
-    return signOut(auth);
-  };
+  const updateUserProfile = useCallback(async (displayName, photoURL) => {
+    if (!auth || !auth.currentUser) throw getUnconfiguredError();
+    await updateProfile(auth.currentUser, {
+      displayName,
+      photoURL: photoURL || null,
+    });
+    setUser({ ...auth.currentUser });
+  }, []);
+
+  const logOut = useCallback(async () => {
+    if (!auth) return;
+    setLoading(true);
+    try {
+      await signOut(auth);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
+    if (!auth) return undefined;
     const unsubscribe = onAuthStateChanged(auth, (loggedUser) => {
       setUser(loggedUser);
       setLoading(false);
     });
-    return () => {
-      unsubscribe();
-    };
+    return () => unsubscribe();
   }, []);
 
-  const authInfo = {
-    createUser,
-    user,
-    signIn,
-    signInGoogle,
-    signInGitHub,
-    logOut,
-    loading,
-  };
+  const authInfo = useMemo(
+    () => ({
+      user,
+      loading,
+      createUser,
+      signIn,
+      signInGoogle,
+      signInGitHub,
+      updateUserProfile,
+      logOut,
+    }),
+    [
+      user,
+      loading,
+      createUser,
+      signIn,
+      signInGoogle,
+      signInGitHub,
+      updateUserProfile,
+      logOut,
+    ]
+  );
 
   return (
     <AuthContext.Provider value={authInfo}>{children}</AuthContext.Provider>

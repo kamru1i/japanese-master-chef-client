@@ -6,7 +6,9 @@ import router from "./routes/Routes.jsx";
 import AuthProviders from "./providers/AuthProviders";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <AuthProviders>
-    <RouterProvider router={router}></RouterProvider>
-  </AuthProviders>
+  <React.StrictMode>
+    <AuthProviders>
+      <RouterProvider router={router} />
+    </AuthProviders>
+  </React.StrictMode>
 );

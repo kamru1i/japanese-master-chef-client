@@ -1,26 +1,20 @@
-import React from "react";
-
 const AboutUs = () => {
   return (
-    <div className=" lg:px-40 pb-6 mt-40">
-      <div className="card shadow-lg">
-        <h3 className="text-center font-extrabold text-2xl lg:text-5xl ">
+    <section className="mt-24 lg:mt-32">
+      <div className="card bg-base-100 border border-base-300 shadow-lg p-6 sm:p-10 lg:p-14 max-w-4xl mx-auto">
+        <h2 className="text-center font-extrabold text-3xl lg:text-5xl">
           About Us
-        </h3>
-        <hr className="border-t mb-6 border-gray-400 w-3/12 mx-auto" />
-        <p className="font-normal text-xl px-4 pb-10 lg:p-10">
-          Beyond his culinary genius and the exquisite design of both his food
-          and restaurants, Chef Morimoto’s business acumen has helped him
-          succeed in other related industries. Morimoto Signature Series of beer
-          was launched in 2003 in partnership with Rogue Ales of Newport,
-          Oregon. Chef Morimoto also has a line of premium sakes produced in
-          collaboration with the Fukumitsuya Brewery, a prominent sake brewery
-          in Kanazawa, Japan that was founded in 1625. In 2016, Chef added
-          Morimoto grape-seed oil, and Morimoto wine produced in collaboration
-          with Michael Mondavi.
+        </h2>
+        <hr className="border-t-2 border-base-300 w-24 mx-auto mt-4 mb-8" />
+        <p className="font-normal text-lg leading-relaxed text-base-content/80 text-center">
+          Beyond culinary genius and the exquisite design of both food and
+          restaurants, our featured master chefs have shaped Japanese dining
+          worldwide — from third-generation Kyoto kaiseki kitchens and
+          three-Michelin-star sushi counters to acclaimed sake breweries,
+          artisan pantry staples, and contemporary fusion tasting menus.
         </p>
       </div>
-    </div>
+    </section>
   );
 };
 

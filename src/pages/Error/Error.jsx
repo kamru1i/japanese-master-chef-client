@@ -1,48 +1,44 @@
-import React from "react";
-import NavBar from "../shared/Navbar/Navbar";
-import Footer from "../shared/Footer/Footer";
 import { Link, useNavigate } from "react-router-dom";
+import NavBar from "../shared/Navbar/NavBar";
+import Footer from "../shared/Footer/Footer";
 
 const Error = () => {
   const navigate = useNavigate();
 
-  const handleGoBack = () => {
-    navigate(-1);
-  };
   return (
-    <div>
-      <div className="px-40 pt-12 text-center">
-        <NavBar></NavBar>
-        {/* Error page design with navbar */}
+    <div className="min-h-screen flex flex-col bg-base-100 text-base-content">
+      <main className="flex-1 px-6 lg:px-24 xl:px-40 pt-10 pb-24 text-center">
+        <NavBar variant="light" />
         <img
-          className="h-96 rounded-lg w-2/3 mx-auto"
-          src="./error-image.jpg"
-          alt=""
+          className="h-64 sm:h-80 rounded-2xl w-full max-w-xl mx-auto object-cover mb-8 shadow-md"
+          src="/error-image.jpg"
+          alt="Page not found illustration"
         />
 
-        <h2 className="font-extrabold text-8xl text-gray-500 mb-4">
+        <h1 className="font-extrabold text-5xl sm:text-7xl text-base-content/70 mb-3">
           Error 404
-        </h2>
-        <p className="font-bold text-4xl text-gray-400 mb-6">
-          (Page not found)
+        </h1>
+        <p className="font-semibold text-xl sm:text-2xl text-base-content/60 mb-8">
+          Page not found
         </p>
 
-        <div className="inline-flex gap-2 mb-48">
+        <div className="inline-flex flex-wrap justify-center gap-3">
           <button
-            onClick={handleGoBack}
-            className="px-3 py-1 bg-gray-800 text-white rounded hover:bg-transparent hover:border hover:border-gray-800 hover:text-gray-900"
+            type="button"
+            onClick={() => navigate(-1)}
+            className="px-5 py-2.5 bg-gray-900 text-white border border-gray-900 font-semibold rounded-lg hover:bg-transparent hover:text-gray-900 transition-colors cursor-pointer"
           >
             Go Back
           </button>
-          <Link to="/">
-            <button className="px-3 py-1 bg-gray-800 text-white rounded hover:bg-transparent hover:border hover:border-gray-800 hover:text-gray-900">
-              {/* <HomeIcon className="h-5 w-5" /> */}
-              Go Home
-            </button>
+          <Link
+            to="/"
+            className="px-5 py-2.5 bg-base-100 text-gray-900 border border-gray-900 font-semibold rounded-lg hover:bg-gray-900 hover:text-white transition-colors"
+          >
+            Go Home
           </Link>
         </div>
-      </div>
-      <Footer></Footer>
+      </main>
+      <Footer />
     </div>
   );
 };

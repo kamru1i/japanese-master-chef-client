@@ -1,54 +1,89 @@
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import BannerForChef from "../../layouts/BannerForChef/BannerForChef";
 import RecipeCard from "../RecipeCard/RecipeCard";
-import { ColorRing } from "react-loader-spinner";
+import LoadingSpinner from "../common/LoadingSpinner";
+import { fetchJson } from "../../config/api";
 
 const SingleChefCard = () => {
   const { id } = useParams();
-  const [data, setData] = useState([]);
-  const [recipes, setRecipes] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [state, setState] = useState({
+    id: null,
+    chef: null,
+    error: "",
+    notFound: false,
+  });
 
   useEffect(() => {
-    setLoading(true);
-    fetch(
-      `https://chef-recipe-hunter-server-kamrulislam2.vercel.app/allChefData/${id}`
-    )
-      .then((res) => res.json())
+    const controller = new AbortController();
+
+    fetchJson(`/allChefData/${encodeURIComponent(id)}`, {
+      signal: controller.signal,
+    })
       .then((data) => {
-        setData(data);
-        setRecipes(data.recipes);
-        setLoading(false);
+        setState({ id, chef: data, error: "", notFound: false });
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        if (err.status === 404) {
+          setState({ id, chef: null, error: "", notFound: true });
+        } else {
+          setState({
+            id,
+            chef: null,
+            error: err.message || "Failed to load chef details.",
+            notFound: false,
+          });
+        }
       });
-  }, []);
-  console.log(data);
+
+    return () => controller.abort();
+  }, [id]);
+
+  const loading = state.id !== id;
+  const chef = loading ? null : state.chef;
+  const error = loading ? "" : state.error;
+  const notFound = loading ? false : state.notFound;
+  const recipes = Array.isArray(chef?.recipes) ? chef.recipes : [];
+
   return (
-    <div className="mb-48">
-      <BannerForChef data={data && data}></BannerForChef>
-      <h2 className="mt-48 font-extrabold text-5xl text-center">
-        Chef's Best Recipe
-      </h2>
-      {loading ? (
-        <div className="ml-96 pl-80 mt-40">
-          {/* Loader during recipe data load */}
-          <ColorRing
-            visible={true}
-            height="80"
-            width="80"
-            ariaLabel="blocks-loading"
-            wrapperStyle={{}}
-            wrapperClass="blocks-wrapper"
-            colors={["#e15b64", "#f47e60", "#f8b26a", "#abbd81", "#849b87"]}
-          />
-        </div>
-      ) : (
-        <div className="grid grid-cols-3 mt-24 px-40 gap-8">
-          {recipes.map((recipe) => (
-            <RecipeCard key={recipe.recipeId} recipe={recipe}></RecipeCard>
-          ))}
-        </div>
-      )}
+    <div className="pb-24">
+      <BannerForChef data={chef} />
+
+      <section className="px-6 lg:px-24 xl:px-40 mt-20">
+        {loading ? (
+          <LoadingSpinner label="Loading chef profile and recipes..." />
+        ) : notFound ? (
+          <div className="text-center py-20 space-y-5">
+            <h2 className="text-3xl font-extrabold">Chef Not Found</h2>
+            <p className="text-base-content/70">
+              We couldn&apos;t find a master chef matching this profile.
+            </p>
+            <Link to="/" className="btn btn-primary">
+              Back to Home
+            </Link>
+          </div>
+        ) : error ? (
+          <div className="text-center py-20 space-y-5">
+            <p className="text-error font-medium">{error}</p>
+            <Link to="/" className="btn btn-primary">
+              Back to Home
+            </Link>
+          </div>
+        ) : (
+          <>
+            <h2 className="font-extrabold text-3xl lg:text-5xl text-center">
+              Chef&apos;s Best Recipes
+            </h2>
+            <hr className="border-t-2 border-base-300 w-28 mx-auto mt-4 mb-14" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {recipes.map((recipe) => (
+                <RecipeCard key={recipe.recipeId} recipe={recipe} />
+              ))}
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 };

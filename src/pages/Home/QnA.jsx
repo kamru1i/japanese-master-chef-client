@@ -1,60 +1,82 @@
-import React from "react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Toaster, toast } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 const QnA = () => {
-  const { register, handleSubmit, reset } = useForm();
-  const [isEmail, setIsEmail] = useState("");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm();
+  const [subscribedEmail, setSubscribedEmail] = useState("");
 
   const onSubmit = (data) => {
-    setIsEmail(data.email);
-    handleSentEmail(data.email);
+    const email = data.email?.trim();
+    if (!email) return;
+    setSubscribedEmail(email);
+    toast.success("Subscribed! Welcome to our culinary newsletter.");
     reset();
   };
 
-  const handleSentEmail = (email) => {
-    if (email) {
-      toast.success("Your email has been added");
-    }
-  };
-
   return (
-    <div>
-      <h2 className="text-center font-extrabold text-2xl lg:text-5xl">
-        News Letter Subscription
+    <section className="mt-24 lg:mt-32">
+      <h2 className="text-center font-extrabold text-3xl lg:text-5xl">
+        Newsletter Subscription
       </h2>
-      <hr className="border-t border-gray-400 w-2/3 lg:w-1/2 mx-auto" />
-      <p className="text-lg mt-6 w-full lg:w-1/2 mx-auto text-center mb-16">
+      <hr className="border-t-2 border-base-300 w-32 mx-auto mt-4" />
+      <p className="text-lg mt-6 max-w-2xl mx-auto text-center text-base-content/75 mb-12">
         Stay connected with the vibrant world of Japanese culinary delights by
-        subscribing to our Japanese Chef Recipe Newsletter.
+        subscribing to our Japanese Master Chef newsletter.
       </p>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className=" flex justify-between border px-16 py-5 bg-base-100 shadow-2xl rounded-full lg:w-1/2 mx-auto"
+        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border border-base-300 px-4 py-3 sm:px-6 bg-base-100 shadow-lg rounded-2xl sm:rounded-full max-w-xl mx-auto"
+        noValidate
       >
         <input
-          className="text-lg px-5 py-2 w-9/12 rounded-full"
-          name="email"
+          className="flex-1 text-base px-4 py-2.5 rounded-full bg-transparent outline-none focus:ring-2 focus:ring-primary/30"
           type="email"
-          {...register("email", { required: true })}
+          aria-label="Email address"
           placeholder="yourname@email.com"
+          {...register("email", {
+            required: "Please enter an email address.",
+            pattern: {
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message: "Please enter a valid email address.",
+            },
+          })}
         />
-        <input
-          className={`px-4 py-1 cursor-pointer bg-black text-white rounded-full
-          text-lg ${isEmail && "btn-disabled"}`}
+        <button
+          className="px-6 py-2.5 cursor-pointer bg-black text-white rounded-full text-base font-semibold hover:bg-gray-800 transition-colors"
           type="submit"
-          value="Send"
-        />
+        >
+          Subscribe
+        </button>
       </form>
-      {isEmail && (
-        <p className="text-center mt-6">
-          <small>Note: Please refresh to add new Email!</small>
+
+      {errors.email && (
+        <p className="text-center text-error text-sm mt-3">
+          {errors.email.message}
         </p>
       )}
-      <Toaster />
-    </div>
+
+      {subscribedEmail && (
+        <div className="text-center mt-4 space-y-1">
+          <p className="text-sm text-success font-medium">
+            Thank you for subscribing with {subscribedEmail}!
+          </p>
+          <button
+            type="button"
+            onClick={() => setSubscribedEmail("")}
+            className="text-xs underline text-base-content/70 hover:text-base-content cursor-pointer"
+          >
+            Subscribe another email
+          </button>
+        </div>
+      )}
+    </section>
   );
 };
 

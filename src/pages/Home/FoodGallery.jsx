@@ -1,4 +1,3 @@
-import React from "react";
 import food01 from "../../assets/food-gallery/food01.jpg";
 import food02 from "../../assets/food-gallery/food02.jpg";
 import food03 from "../../assets/food-gallery/food03.jpg";
@@ -11,73 +10,50 @@ import food09 from "../../assets/food-gallery/food09.jpg";
 import food10 from "../../assets/food-gallery/food10.jpg";
 import food11 from "../../assets/food-gallery/food11.jpg";
 
+const GALLERY_ITEMS = [
+  { src: food07, alt: "Artisanal Japanese sushi selection", span: "lg:row-span-2" },
+  { src: food02, alt: "Freshly prepared nigiri platter", span: "lg:col-span-2" },
+  { src: food03, alt: "Traditional sashimi dish", span: "" },
+  { src: food04, alt: "Glazed grilled Japanese specialty", span: "" },
+  { src: food06, alt: "Chef tasting table arrangement", span: "lg:col-span-2" },
+  { src: food05, alt: "Steaming bowl of Japanese noodles", span: "lg:row-span-2" },
+  { src: food01, alt: "Crispy tempura assortment", span: "" },
+  { src: food08, alt: "Delicate maki sushi rolls", span: "" },
+  { src: food09, alt: "Hand-crafted seasonal appetizer", span: "" },
+  { src: food10, alt: "Gourmet Japanese dining course", span: "" },
+  { src: food11, alt: "Signature plated Japanese dessert", span: "" },
+];
+
 const FoodGallery = () => {
   return (
-    <div>
-      <h2 className="text-center font-extrabold text-2xl lg:text-5xl">
+    <section className="px-6 lg:px-24 xl:px-40 mt-24 lg:mt-32">
+      <h2 className="text-center font-extrabold text-3xl lg:text-5xl">
         Food Gallery
       </h2>
-      <hr className="border-t border-gray-400 w-4/12 lg:w-3/12 mx-auto" />
-      <p className="text-lg mt-6 w-full lg:w-1/2 mx-auto text-center mb-16">
+      <hr className="border-t-2 border-base-300 w-28 mx-auto mt-4" />
+      <p className="text-lg mt-6 max-w-2xl mx-auto text-center text-base-content/75 mb-14">
         In our Food Gallery, each image tells a story, capturing the essence of
         Japanese cuisine and showcasing the meticulous attention to detail that
         goes into every dish.
       </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-y-6 lg:gap-2">
-        <img
-          className="lg:row-span-2 h-full w-full shadow-2xl rounded-full"
-          src={food07}
-          alt="food"
-        />
-        <img
-          className="lg:col-span-2 shadow-2xl rounded-full"
-          src={food02}
-          alt="food"
-        />
-        <img
-          className="h-full shadow-2xl rounded-full"
-          src={food03}
-          alt="food"
-        />
-        <img className="shadow-2xl rounded-full" src={food04} alt="food" />
-        <img
-          className="h-full lg:col-span-2 shadow-2xl rounded-full"
-          src={food06}
-          alt="food"
-        />
-        <img
-          className="lg:row-span-2 h-full shadow-2xl rounded-full"
-          src={food05}
-          alt="food"
-        />
-        <img
-          className="shadow-2xl h-full rounded-full"
-          src={food01}
-          alt="food"
-        />
-        <img
-          className="shadow-2xl h-full rounded-full"
-          src={food08}
-          alt="food"
-        />
-        <img
-          className="shadow-2xl h-full rounded-full"
-          src={food09}
-          alt="food"
-        />
-        <img
-          className="shadow-2xl h-full rounded-full"
-          src={food10}
-          alt="food"
-        />
-        <img
-          className="shadow-2xl h-full rounded-full"
-          src={food11}
-          alt="food"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 auto-rows-[240px]">
+        {GALLERY_ITEMS.map((item, index) => (
+          <div
+            key={index}
+            className={`overflow-hidden rounded-2xl shadow-lg bg-base-200 ${item.span}`}
+          >
+            <img
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+              src={item.src}
+              alt={item.alt}
+            />
+          </div>
+        ))}
       </div>
-    </div>
+    </section>
   );
 };
 
