@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FaAngleRight, FaUtensils } from "react-icons/fa";
+import { FaAngleRight, FaChevronDown, FaUtensils } from "react-icons/fa";
 import NavBar from "../../pages/shared/Navbar/NavBar";
 
 const BannerForHome = () => {
@@ -11,12 +11,13 @@ const BannerForHome = () => {
 
   return (
     <section
-      className="relative min-h-[82vh] bg-center bg-no-repeat bg-cover flex flex-col"
+      className="relative min-h-screen bg-center bg-no-repeat bg-cover flex flex-col"
       style={{ backgroundImage: "url('/banner-bg.jpg')" }}
     >
-      <div className="flex-1 px-6 lg:px-24 xl:px-40 pt-10 pb-20 bg-black/65 text-white flex flex-col">
+      <div className="flex-1 min-h-screen px-6 lg:px-24 xl:px-40 pt-10 pb-10 bg-black/65 text-white flex flex-col justify-between">
         <NavBar variant="dark" />
-        <div className="my-auto max-w-3xl">
+
+        <div className="my-auto max-w-3xl py-8">
           <p className="uppercase tracking-[0.2em] text-sm font-semibold text-amber-400 mb-4">
             Authentic Culinary Craftsmanship
           </p>
@@ -45,6 +46,18 @@ const BannerForHome = () => {
               Browse All Recipes
             </Link>
           </div>
+        </div>
+
+        <div className="flex justify-center pt-4">
+          <button
+            type="button"
+            onClick={handleExploreChefs}
+            aria-label="Scroll to explore chefs and recipes"
+            className="inline-flex flex-col items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-white/75 hover:text-amber-400 transition-colors cursor-pointer"
+          >
+            <span>Scroll to explore</span>
+            <FaChevronDown className="text-sm animate-bounce" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

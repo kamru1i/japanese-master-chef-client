@@ -24,8 +24,7 @@ export default defineConfig({
             id.includes("react-icons") ||
             id.includes("react-hot-toast") ||
             id.includes("react-hook-form") ||
-            id.includes("swiper") ||
-            id.includes("lottie")
+            id.includes("swiper")
           ) {
             return "ui-vendor";
           }
